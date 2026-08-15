@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workout Buddy</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  .tick { transition: stroke-dashoffset 1s linear; }
+</style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <div class="max-w-3xl mx-auto px-4 py-8 md:py-12">
+
+    <!-- Header -->
+    <header class="mb-8 text-center">
+      <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight">
+        💪 Workout Buddy
+      </h1>
+      <p class="text-slate-400 mt-2">Pick a goal, get a routine, crush your intervals.</p>
+    </header>
+
+    <!-- Goal Selector -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 md:p-6 mb-6 shadow-lg shadow-black/20">
+      <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-3">1. Choose your goal</h2>
+      <div id="goal-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- Generate -->
+    <section class="mb-6">
+      <button id="generate-btn"
+        class="w-full bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:cursor-not-allowed disabled:text-slate-400 text-slate-950 font-bold py-3 rounded-2xl transition shadow-lg shadow-emerald-500/20 disabled:shadow-none">
+        Generate Today's Routine
+      </button>
+    </section>
+
+    <!-- Routine -->
+    <section id="routine-section" class="mb-6 hidden">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400">2. Today's routine</h2>
+        <button id="regenerate-btn" class="text-sm text-emerald-400 hover:text-emerald-300 font-medium">🔀 Shuffle</button>
+      </div>
+      <div id="routine-list" class="space-y-3"></div>
+    </section>
+
+    <!-- Timer -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 md:p-6 shadow-lg shadow-black/20">
+      <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-4">3. Interval timer</h2>
+
+      <div class="flex justify-center mb-5">
+        <div class="relative w-56 h-56">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="90" stroke="currentColor" stroke-width="12" fill="none" class="text-slate-800"/>
+            <circle id="timer-ring" cx="100" cy="100" r="90" stroke="currentColor" stroke-width="12" fill="none"
+              stroke-linecap="round" class="tick text-emerald-400" stroke-dasharray="565.48" stroke-dashoffset="0"/>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="timer-phase" class="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-1">Ready</span>
+            <span id="timer-display" class="text-5xl font-black tabular-nums">00:30</span>
+            <span id="timer-round" class="text-xs text-slate-500 mt-1">Round 1 / 1</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 mb-4 text-sm">
+        <label class="flex flex-col gap-1">
+          <span class="text-slate-400">Work (sec)</span>
+          <input id="work-input" type="number" min="5" step="5" value="30"
+            class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-center focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-slate-400">Rest (sec)</span>
+          <input id="rest-input" type="number" min="0" step="5" value="15"
+            class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-center focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-slate-400">Rounds</span>
+          <input id="rounds-input" type="number" min="1" step="1" value="8"
+            class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-center focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </label>
+      </div>
+
+      <div class="flex flex-wrap gap-2 mb-4">
+        <button data-preset="20,10,8" class="preset-btn text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-full text-slate-300">Tabata 20/10 ×8</button>
+        <button data-preset="30,15,8" class="preset-btn text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-full text-slate-300">30/15 ×8</button>
+        <button data-preset="60,30,5" class="preset-btn text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-full text-slate-300">1 min brisk / 1 min easy</button>
+        <button data-preset="45,15,6" class="preset-btn text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-full text-slate-300">45/15 ×6</button>
+      </div>
+
+      <div class="flex gap-3">
+        <button id="start-btn" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-xl transition">Start</button>
+        <button id="pause-btn" class="flex-1 bg-slate-800 hover:bg-slate-700 font-bold py-3 rounded-xl transition" disabled>Pause</button>
+        <button id="reset-btn" class="flex-1 bg-slate-800 hover:bg-slate-700 font-bold py-3 rounded-xl transition">Reset</button>
+      </div>
+    </section>
+
+    <footer class="text-center text-slate-600 text-xs mt-10">
+      Built for daily gym sessions · progress rule: full reps with good form left in the tank? bump the weight next time.
+    </footer>
+  </div>
+
+<script src="app.js"></script>
+</body>
+</html>
